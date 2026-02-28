@@ -1,5 +1,5 @@
 
-const BASE_URL = "http://localhost:5000";
+const BASE_URL = "https://alzheimers-project.onrender.com";
 
 export async function registerUser(data) {
   const res = await fetch(`${BASE_URL}/api/auth/register`, {
