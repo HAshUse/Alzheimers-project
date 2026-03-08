@@ -22,7 +22,21 @@ export default function Results() {
   if (!prediction) return null;
 
   const data = getStageData(prediction.stage);
-  const { colorTheme, precautions, doctors } = data;
+  const stageKnown = data !== null;
+
+  // Fallback neutral theme when stage cannot be determined
+  const colorTheme = stageKnown
+    ? data.colorTheme
+    : {
+        badge: "from-slate-500 to-slate-400",
+        border: "border-slate-500/30",
+        glow: "rgba(148,163,184,0.15)",
+        icon: "❓",
+        text: "text-slate-400",
+        bg: "bg-slate-800/30",
+      };
+  const precautions = stageKnown ? data.precautions : [];
+  const doctors = stageKnown ? data.doctors : [];
 
   return (
     <div className="min-h-screen pt-24 pb-16 text-slate-100">
@@ -74,56 +88,76 @@ export default function Results() {
           </button>
         </div>
 
-        {/* ── Precautions Section ── */}
-        <section className="mb-14">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-1 h-8 rounded-full bg-gradient-to-b from-sky-400 to-teal-400" />
-            <h3 className="text-2xl font-bold text-slate-100">
-              Precautions &amp; Recommendations
+        {/* ── Unable to Determine Notice ── */}
+        {!stageKnown && (
+          <div className="glass-card p-6 rounded-2xl border border-slate-600/40 text-center mb-12">
+            <p className="text-4xl mb-3">🔍</p>
+            <h3 className="text-xl font-bold text-slate-200 mb-2">
+              Stage Could Not Be Determined
             </h3>
+            <p className="text-slate-400 text-sm leading-relaxed max-w-lg mx-auto">
+              Our model was unable to confidently classify the uploaded MRI scan.
+              This may be due to image quality, scan angle, or an inconclusive
+              result. Please consult a neurologist directly for a professional
+              diagnosis.
+            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {precautions.map((item, i) => (
-              <div
-                key={i}
-                className="glass-card rounded-2xl p-5 flex gap-4 border border-slate-700/50 hover:border-sky-500/40 hover:bg-slate-800/50 transition-all duration-300"
-              >
-                <span className="text-3xl flex-shrink-0 mt-0.5">{item.icon}</span>
-                <div>
-                  <p className="font-semibold text-slate-100 mb-1">{item.title}</p>
-                  <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+        )}
+
+        {/* ── Precautions Section (only if stage is known) ── */}
+        {stageKnown && (
+          <section className="mb-14">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-1 h-8 rounded-full bg-gradient-to-b from-sky-400 to-teal-400" />
+              <h3 className="text-2xl font-bold text-slate-100">
+                Precautions &amp; Recommendations
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {precautions.map((item, i) => (
+                <div
+                  key={i}
+                  className="glass-card rounded-2xl p-5 flex gap-4 border border-slate-700/50 hover:border-sky-500/40 hover:bg-slate-800/50 transition-all duration-300"
+                >
+                  <span className="text-3xl flex-shrink-0 mt-0.5">{item.icon}</span>
+                  <div>
+                    <p className="font-semibold text-slate-100 mb-1">{item.title}</p>
+                    <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* ── Doctors Section ── */}
-        <section>
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-1 h-8 rounded-full bg-gradient-to-b from-indigo-400 to-purple-400" />
-            <h3 className="text-2xl font-bold text-slate-100">
-              Find a Specialist
-            </h3>
-          </div>
-          <p className="text-slate-400 text-sm mb-6 pl-4">
-            These specialists are experienced in Alzheimer's and cognitive
-            disorders. Contact them to schedule an in-person appointment.
-          </p>
+        {/* ── Doctors Section (only if stage is known) ── */}
+        {stageKnown && (
+          <section>
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-1 h-8 rounded-full bg-gradient-to-b from-indigo-400 to-purple-400" />
+              <h3 className="text-2xl font-bold text-slate-100">
+                Find a Specialist
+              </h3>
+            </div>
+            <p className="text-slate-400 text-sm mb-6 pl-4">
+              These specialists are experienced in Alzheimer's and cognitive
+              disorders. Contact them to schedule an in-person appointment.
+            </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {doctors.map((doc, i) => (
-              <DoctorCard key={i} doc={doc} colorTheme={colorTheme} />
-            ))}
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {doctors.map((doc, i) => (
+                <DoctorCard key={i} doc={doc} colorTheme={colorTheme} />
+              ))}
+            </div>
 
-          {/* Disclaimer */}
-          <p className="mt-8 text-center text-slate-500 text-xs">
-            ⚕️ Disclaimer: The doctor information provided is for reference
-            purposes only. Please verify availability and make an appointment
-            directly with the hospital or via the booking link.
-          </p>
-        </section>
+            {/* Disclaimer */}
+            <p className="mt-8 text-center text-slate-500 text-xs">
+              ⚕️ Disclaimer: The doctor information provided is for reference
+              purposes only. Please verify availability and make an appointment
+              directly with the hospital or via the booking link.
+            </p>
+          </section>
+        )}
       </div>
     </div>
   );

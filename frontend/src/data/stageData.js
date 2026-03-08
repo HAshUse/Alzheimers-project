@@ -379,7 +379,7 @@ export const stageData = {
   },
 };
 
-// Fallback for unknown stages
+// Returns null for unknown/unrecognized stages
 export const getStageData = (stage) => {
-  return stageData[stage] || stageData["Non Dementia"];
+  return stageData[stage] || null;
 };
