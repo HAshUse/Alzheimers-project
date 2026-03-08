@@ -42,12 +42,27 @@ export const uploadScan = async (req, res) => {
     const aiRes = response.choices[0].message.content.trim();
     let stage, confidence;
 
+    const VALID_STAGES = [
+      "Non Dementia",
+      "Very Mild Dementia",
+      "Mild Dementia",
+      "Moderate Dementia",
+    ];
+
     try {
       const parsed = JSON.parse(aiRes);
-      stage = parsed.stage || "Non Dementia";
-      confidence = parsed.confidence || 85.00;
-      if (typeof confidence === "string") {
-        confidence = parseFloat(confidence.replace("%", ""));
+      stage = parsed.stage;
+      confidence = parsed.confidence;
+
+      // If stage is missing or not one of the known stages → Unable to Determine
+      if (!stage || !VALID_STAGES.includes(stage)) {
+        stage = "Unable to Determine";
+        confidence = 0.00;
+      } else {
+        if (typeof confidence === "string") {
+          confidence = parseFloat(confidence.replace("%", ""));
+        }
+        confidence = isNaN(confidence) ? 0.00 : confidence;
       }
     } catch (e) {
       console.error("Failed to parse LLM response:", aiRes);
