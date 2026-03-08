@@ -9,7 +9,6 @@ export default function Upload() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [prediction, setPrediction] = useState(null);
 
   // 🔐 Protect route (JWT check)
   useEffect(() => {
@@ -26,7 +25,6 @@ export default function Upload() {
 
     setFile(selectedFile);
     setPreview(URL.createObjectURL(selectedFile));
-    setPrediction(null);
   };
 
   const handleDrop = (e) => {
@@ -49,7 +47,7 @@ export default function Upload() {
       if (result.message) {
         alert(result.message);
       } else {
-        setPrediction(result);
+        navigate("/results", { state: { prediction: result } });
       }
     } catch (error) {
       alert("Upload failed");
@@ -134,25 +132,7 @@ export default function Upload() {
           </button>
         </div>
 
-        {/* Prediction Result */}
-        {prediction && (
-          <div className="mt-12 glass-card p-8 rounded-3xl text-center border border-teal-500/20 shadow-[0_8px_30px_rgba(20,184,166,0.15)] transform animate-fade-in-up">
-            <h3 className="text-2xl font-bold text-slate-100 mb-6">
-              Diagnostic Result
-            </h3>
 
-            <div className="inline-block bg-teal-900/40 border border-teal-500/30 px-8 py-4 rounded-2xl mb-4">
-              <p className="text-lg text-slate-300 mb-1">Detected Stage</p>
-              <p className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-300">
-                {prediction.stage}
-              </p>
-            </div>
-
-            <p className="mt-4 text-slate-400 font-medium tracking-wide">
-              Confidence Score: <span className="text-teal-400 font-bold">{prediction.confidence}%</span>
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

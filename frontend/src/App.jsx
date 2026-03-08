@@ -6,14 +6,15 @@ import Register from "./pages/Register";
 import Home from "./pages/Home";
 import Upload from "./pages/Upload";
 import About from "./pages/About";
+import Results from "./pages/Results";
 
 const router = createBrowserRouter([
   {
-    path: "/",          // ✅ REQUIRED
+    path: "/",          
     element: <Login />,
   },
   {
-    path: "/login",     // ✅ NICE URL
+    path: "/login",     
     element: <Login />,
   },
   {
@@ -31,6 +32,10 @@ const router = createBrowserRouter([
   {
     path: "/about",
     element: <About />,
+  },
+  {
+    path: "/results",
+    element: <Results />,
   },
 ]);
 
